@@ -163,14 +163,12 @@ EOF
     docker start glyph-seaweedfs >/dev/null
   fi
 
-  if ! docker container inspect glyph-nats >/dev/null 2>&1; then
-    docker run -d --name glyph-nats --network "$network" \
-      --restart unless-stopped "${log_opts[@]}" \
-      -v glyph-nats-data:/data \
-      nats:2.10 -js -sd /data -m 8222 >/dev/null
-  else
-    docker start glyph-nats >/dev/null
-  fi
+  remove_container glyph-nats
+  docker run -d --name glyph-nats --network "$network" \
+    --restart unless-stopped "${log_opts[@]}" \
+    -v glyph-nats-data:/data \
+    -v "$repo_root/deploy/docker/nats.conf:/etc/nats/nats.conf:ro" \
+    nats:2.10 -c /etc/nats/nats.conf -js -sd /data -m 8222 >/dev/null
 
   for _ in $(seq 1 60); do
     if docker exec glyph-clickhouse clickhouse-client "${clickhouse_auth[@]}" \
