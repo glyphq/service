@@ -98,6 +98,7 @@ app_env=(
   -e "MARKET_ENABLED=${MARKET_ENABLED:-true}"
   -e "MARKET_POLL_MS=${MARKET_POLL_MS:-5000}"
   -e "NATS_URL=$nats_url"
+  -e "NATS_MAX_BYTES=${NATS_MAX_BYTES:-8589934592}"
 )
 
 ensure_network() {
